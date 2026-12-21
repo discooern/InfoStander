@@ -63,7 +63,7 @@ namespace InfoStander
 
         // Password for administrative access i would never recommend storing passwords in plain text in a real application
         // this is just to stay within bounds of our assignment
-        static string adminPassword = "admin123";
+        static string adminPassword = "ab12345!";
 
         static void Main(string[] args)
         {
@@ -1257,7 +1257,6 @@ namespace InfoStander
 
             return tmpUsers;
         }
-
         #endregion
     }
 }
