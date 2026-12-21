@@ -1,20 +1,16 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
-using System.Net;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace InfoStander
 {
     internal class Program
     {
         // This program was developed using C#.
-        // It uses OOP principles to create a simple user management system with a console-based interface.
+        // It uses Object oriented programming (OOP) principles to create a simple user management system with a console-based interface.
         // It uses all the basic programming principles such as variables, loops, conditionals, and functions to create a functional program.
-        // The program allows users to log in, register, view all users, manage news subscriptions, and exit the application.
+        // The program allows users to register, view all users, manage news subscriptions and exit the application.
 
         #region Models
         // UserModel is a class that defines the structure of our user data this is what we call an model
@@ -62,13 +58,13 @@ namespace InfoStander
         }
         #endregion
 
-        // This is a static list this means it can be accessed outside the context on the Main
-        static List<UserModel> users = new List<UserModel>();
+        // This is a static array this means it can be accessed outside the context on the Main
+        static UserModel[] users = new UserModel[0];
 
         // Password for administrative access i would never recommend storing passwords in plain text in a real application
         // this is just to stay within bounds of our assignment
         static string adminPassword = "admin123";
-                
+
         static void Main(string[] args)
         {
             #region Initial Variables
@@ -130,6 +126,7 @@ namespace InfoStander
                 // Switches between our navigation cases allowing the user to use key presses to navigate the program
                 switch (key)
                 {
+                    // If the UpArrow has been pressed
                     case ConsoleKey.UpArrow:
                         // Decrease our index
                         selectedIndex--;
@@ -141,6 +138,7 @@ namespace InfoStander
                         }
                         break;
 
+                    // If the DownArrow has been pressed
                     case ConsoleKey.DownArrow:
                         // Increase our index
                         selectedIndex++;
@@ -152,17 +150,22 @@ namespace InfoStander
                         }
                         break;
 
+                    // If the Enter key has been pressed
                     case ConsoleKey.Enter:
+                        // Switch between our different controls
                         switch (selectedIndex)
                         {
+                            // Enters user registration
                             case 0:
                                 RegisterUser();
                                 break;
 
-                            // Show menu for user list
+                            // Enters the user search menu through password verification
                             case 1:
+                                // Opens an input window to verify an password
                                 if (VerifyPassword())
                                 {
+                                    // Opens the user search menu to show all users and allow filtering on them
                                     OpenUserSearchMenu();
                                 }
                                 break;
@@ -173,6 +176,8 @@ namespace InfoStander
                                 break;
                         }
                         break;
+
+                    // Default switch case
                     default:
                         break;
                 }
@@ -185,14 +190,19 @@ namespace InfoStander
         {
             Console.Clear();
             Console.WriteLine("Indtast adgangskode for at fortsætte:");
+            // Awaits user input and saves it to a string
             string password = Console.ReadLine();
+            // Checks if the password does not match our adminPassword
+            // I would never save or check passwords like this but the assignment never presents a viable solution within the requirements of it
             if (password != adminPassword)
             {
+                // Write error with wrong password and return
                 Console.WriteLine("Forkert adgangskode. Tryk på en tast for at vende tilbage til hovedmenuen.");
                 Console.ReadKey();
                 return false;
             }
-
+            
+            // If success 
             return true;
         }
 
@@ -213,7 +223,7 @@ namespace InfoStander
                 "Nyhedsbrevsfrekvens"
             };
 
-            // Stores the filter values
+            // Stores the filter values by creating a new empty array of the length of filterFields
             string[] filterValues = new string[filterFields.Length];
 
             // Selected menu index
@@ -222,133 +232,165 @@ namespace InfoStander
             // Controls whether the filter menu is running
             bool menuRunning = true;
 
+            // Search menu logic loop
             while (menuRunning)
             {
                 Console.Clear();
 
+                // Prompts the user to input
                 Console.WriteLine("Find og filtrer brugere");
                 Console.WriteLine();
                 Console.WriteLine("Brug piletasterne til at navigere.");
                 Console.WriteLine("Tryk ENTER for at redigere et filter.");
                 Console.WriteLine();
 
-                // Draw filter fields
+                // Loops our filterFields to draw them
                 for (int i = 0; i < filterFields.Length; i++)
                 {
+                    // If the drawn field has the same index as our selected one highlight it
                     if (i == selectedIndex)
                     {
+                        // Highlight with a yellow foreground and an arrow pointer
                         Console.ForegroundColor = ConsoleColor.Yellow;
                         Console.Write(" > ");
                     }
+                    // Else draw it normally
                     else
                     {
                         Console.Write("   ");
                     }
 
+                    // Write the filterField name 
                     Console.Write($"{filterFields[i]}: ");
 
+                    // Validates if the current filter value is set to anything
                     if (!string.IsNullOrWhiteSpace(filterValues[i]))
                     {
+                        // If so write the value
                         Console.Write(filterValues[i]);
                     }
                     else
                     {
+                        // Else write in gray with the [Alle] text
                         Console.ForegroundColor = ConsoleColor.DarkGray;
                         Console.Write("[Alle]");
                     }
 
+                    // Reset all console colors
                     Console.ResetColor();
                     Console.WriteLine();
                 }
 
                 Console.WriteLine();
 
-                // Vis brugere option
+                #region Show users
+                // Show users option
                 if (selectedIndex == filterFields.Length)
                 {
+                    // Highlight the foreground and add a pointer arrow
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.Write(" > ");
                 }
                 else
                 {
+                    // Write a space
                     Console.Write("   ");
                 }
 
                 Console.WriteLine("Vis brugere");
                 Console.ResetColor();
+                #endregion
 
+                #region Reset filters
                 // Reset filters option
                 if (selectedIndex == filterFields.Length + 1)
                 {
+                    // Highlight the foreground and add a pointer arrow
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.Write(" > ");
                 }
                 else
                 {
+                    // Write a space
                     Console.Write("   ");
                 }
 
+                // Writes out the reset filters option
                 Console.WriteLine("Nulstil filtre");
                 Console.ResetColor();
+                #endregion
 
-                // Back option
+                #region Return option
+                // Return option
                 if (selectedIndex == filterFields.Length + 2)
                 {
+                    // Highlight the foreground and add a pointer arrow
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.Write(" > ");
                 }
                 else
                 {
+                    // Write a space
                     Console.Write("   ");
                 }
 
                 Console.WriteLine("Tilbage");
                 Console.ResetColor();
+                #endregion
 
-                // Read keyboard input
+                // Awaits user key input and saves it to a ConsoleKey object
                 ConsoleKey key = Console.ReadKey(true).Key;
 
+                // Switches between different navigation cases
                 switch (key)
                 {
+                    // If UpArrow has been pressed
                     case ConsoleKey.UpArrow:
+                        // Decrease index
                         selectedIndex--;
 
+                        // If our index is at the start of the array set to the last one + 2
                         if (selectedIndex < 0)
                             selectedIndex = filterFields.Length + 2;
 
                         break;
 
+                    // If DownArrow has been pressed
                     case ConsoleKey.DownArrow:
+                        // Increase our index
                         selectedIndex++;
 
+                        // If our index is at the end of the array + 2 set to the first index
                         if (selectedIndex > filterFields.Length + 2)
                             selectedIndex = 0;
 
                         break;
 
+                    // If Enter key has been pressed
                     case ConsoleKey.Enter:
-
                         // Edit selected filter
                         if (selectedIndex < filterFields.Length)
                         {
                             Console.Clear();
 
+                            // Prompts the user to enter an input into the field at the filterFields selectedIndex index
                             Console.WriteLine($"Indtast {filterFields[selectedIndex]}:");
                             Console.WriteLine("(Lad feltet være tomt for at fjerne filteret)");
                             Console.WriteLine();
 
+                            // Sets the value of the filterValues at the associated index to an awaite textual user input
                             filterValues[selectedIndex] = Console.ReadLine();
                         }
-
-                        // Show users
+                        // Writes out users
                         else if (selectedIndex == filterFields.Length)
                         {
+                            // Create an array large enough to store all matching users
+                            UserModel[] filteredUsers = new UserModel[users.Length];
+                            // Variable to save the current user count
+                            int filteredCount = 0;
 
-                            // Create an empty list to store users matching the filters
-                            List<UserModel> filteredUsers = new List<UserModel>();
-
-                            // Loop through all users
-                            for (int i = 0; i < users.Count; i++)
+                            // Loop through all users for each checking if the input filters match, if not it sets the matchesFilters to false and filters it away
+                            for (int i = 0; i < users.Length; i++)
                             {
                                 // Get the current user
                                 UserModel user = users[i];
@@ -356,88 +398,95 @@ namespace InfoStander
                                 // Assume the user matches until a filter proves otherwise
                                 bool matchesFilters = true;
 
-                                // Firstname
+                                // Firstname validation by checking if the value is non null
+                                // it also uses IndexOf to search for a substring inside user user.Firstname field to match if it contains the filterValues value 
                                 if (!string.IsNullOrWhiteSpace(filterValues[0]) &&
                                     user.Firstname.IndexOf(filterValues[0], StringComparison.OrdinalIgnoreCase) < 0)
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // Lastname
+                                // Lastname validation by checking if the value is non null
+                                // it also uses IndexOf to search for a substring inside user user.Lastname field to match if it does not contain the filterValues value
                                 if (!string.IsNullOrWhiteSpace(filterValues[1]) &&
                                     user.Lastname.IndexOf(filterValues[1], StringComparison.OrdinalIgnoreCase) < 0)
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // Email
+                                // Email validation by checking if the value is non null
+                                // it also uses IndexOf to search for a substring inside user user.Email field to match if it does not contain the filterValues value
                                 if (!string.IsNullOrWhiteSpace(filterValues[2]) &&
                                     user.Email.IndexOf(filterValues[2], StringComparison.OrdinalIgnoreCase) < 0)
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // Phone number
+                                // PhoneNumber validation that checks if the input is a non null value and if the PhoneNumber does not match 
                                 if (!string.IsNullOrWhiteSpace(filterValues[3]) &&
                                     !user.PhoneNumber.Contains(filterValues[3]))
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // Age
+                                // Age validation that checks if the input is a non null value and if the Age value is not equal to the input
                                 if (!string.IsNullOrWhiteSpace(filterValues[4]) &&
                                     user.Age.ToString() != filterValues[4])
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // City
+                                // City validation by checking if the value is non null
+                                // it also uses IndexOf to search for a substring inside user user.City field to match if it does not contain the filterValues value
                                 if (!string.IsNullOrWhiteSpace(filterValues[5]) &&
                                     user.City.IndexOf(filterValues[5], StringComparison.OrdinalIgnoreCase) < 0)
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // Postal code
+                                // PostalCode validation checks if the input is a non null value and if the PostalCode value does not contain the input
                                 if (!string.IsNullOrWhiteSpace(filterValues[6]) &&
                                     !user.PostalCode.Contains(filterValues[6]))
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // Address
+                                // Address validation by checking if the value is non null
+                                // it also uses IndexOf to search for a substring inside user user.Address field to match if it does not contain the filterValues value
                                 if (!string.IsNullOrWhiteSpace(filterValues[7]) &&
                                     user.Address.IndexOf(filterValues[7], StringComparison.OrdinalIgnoreCase) < 0)
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // Newsletter interval
+                                // NewsInterval validation that checks if the value is non null and if the NewsInterval value is not equal to the input
                                 if (!string.IsNullOrWhiteSpace(filterValues[8]) &&
                                     user.NewsInterval.ToString() != filterValues[8])
                                 {
                                     matchesFilters = false;
                                 }
 
-                                // If all filters match, add the user to the filtered list
+                                // If all filters match, add the user to the filtered array
                                 if (matchesFilters)
                                 {
-                                    filteredUsers.Add(user);
+                                    filteredUsers[filteredCount] = user;
+                                    filteredCount++;
                                 }
                             }
 
+                            // Remove unused array positions before sorting
+                            Array.Resize(ref filteredUsers, filteredCount);
                             filteredUsers = SortUsersByFirstname(filteredUsers);
 
                             // Display the filtered users
                             ShowPaginatedUsers(filteredUsers);
                         }
-
                         // Reset filters
                         else if (selectedIndex == filterFields.Length + 1)
                         {
+                            // Creates a new empty array of the same length as our filterFields
                             filterValues = new string[filterFields.Length];
                         }
-
                         // Return to main menu
                         else if (selectedIndex == filterFields.Length + 2)
                         {
@@ -449,45 +498,62 @@ namespace InfoStander
             }
         }
 
-        static List<UserModel> SortUsersByFirstname(List<UserModel> filteredUsers)
+        // Takes an array of UserModel objects and sorts the collection on .firstname
+        // Here we use the bubblesort method to methodically compare and sort an collection of items
+        static UserModel[] SortUsersByFirstname(UserModel[] users)
         {
-            // Loop through the list
-            for (int i = 0; i < filteredUsers.Count - 1; i++)
+            // Loop through the array
+            for (int i = 0; i < users.Length - 1; i++)
             {
-                // Compare each user with the next user
-                for (int j = 0; j < filteredUsers.Count - i - 1; j++)
+                // Compare the currently looped user with the next user
+                // This may run multiple times to validate if a user object can move more than 1 space in the collection
+                for (int j = 0; j < users.Length - i - 1; j++)
                 {
                     // Compare first names alphabetically
+                    // This uses .Compare to check 2 strings to find their alphabetical sort order
+                    // It does this by returning an integer either -1 or 1 to determine the sortorder of the individual item compared to the other
+                    // StringComparison.OrdinalIgnoreCase makes this check ignore upper and lowercase wording
                     if (string.Compare(
-                        filteredUsers[j].Firstname,
-                        filteredUsers[j + 1].Firstname,
+                        users[j].Firstname,
+                        users[j + 1].Firstname,
                         StringComparison.OrdinalIgnoreCase) > 0)
                     {
                         // Swap the two users
-                        UserModel temp = filteredUsers[j];
+                        // Create a temp variable for the user
+                        UserModel temp = users[j];
 
-                        filteredUsers[j] = filteredUsers[j + 1];
+                        // Set the first user (j) to the next one (j + 1)
+                        users[j] = users[j + 1];
 
-                        filteredUsers[j + 1] = temp;
+                        // Set the next user (j + 1) to the previously saved temp var user
+                        users[j + 1] = temp;
                     }
                 }
             }
 
-            return filteredUsers;
+            // Returns our sorted collection
+            return users;
         }
 
-        // Displays a user list in a paginated format, allowing navigation through pages of users.
-        static void ShowPaginatedUsers(List<UserModel> filteredUsers)
+        // Displays a user array in a paginated format, allowing navigation through pages of users.
+        static void ShowPaginatedUsers(UserModel[] filteredUsers)
         {
+            // Current page in pagination
             int currentPage = 0;
+            // Max number of items per page
             int usersPerPage = 12;
 
+            // Calculates the max number of pages with a non decimal number
+            // We first divide our users by our users per page then if we have a decimal number we go to the next whole number instead
+            // So if 1,2 we go to 2
             int totalPages = (int)Math.Ceiling(
-                filteredUsers.Count / (double)usersPerPage
+                filteredUsers.Length / (double)usersPerPage
             );
 
+            // Declares and initializes a bool
             bool viewingResults = true;
 
+            // Main pagination logic
             while (viewingResults)
             {
                 Console.Clear();
@@ -495,39 +561,51 @@ namespace InfoStander
                 Console.WriteLine("Brugere");
                 Console.WriteLine();
 
+                // Gets the average age of users filtered
                 int totalAge = 0;
-                int userCount = filteredUsers.Count;
-                for (int i = 0; i < filteredUsers.Count(); i++)
+                int userCount = filteredUsers.Length;
+                for (int i = 0; i < filteredUsers.Length; i++)
                 {
                     totalAge += filteredUsers[i].Age;
-                }   
-                int averageAge = userCount > 0 ? totalAge / userCount : 0;
+                }
+                // Average age is equal to the totalAge divided by userCount if the userCount is above 0
+                int averageAge = 0;
+                if (userCount > 0) averageAge = totalAge / userCount;
 
-                Console.WriteLine($"Antal brugere fundet: {filteredUsers.Count}. Gennemsnits alder på brugere: {averageAge}");
+                // Write text to the console
+                Console.WriteLine($"Antal brugere fundet: {filteredUsers.Length}. Gennemsnits alder på brugere: {averageAge}");
                 Console.WriteLine("Fornavn, Efternavn, Email, Telefon, Alder, By, Postnummer, Adresse, Nyheds interval");
                 Console.WriteLine();
 
-                if (filteredUsers.Count == 0)
+                // If the filteredUsers collection is empty
+                if (filteredUsers.Length == 0)
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
                     Console.WriteLine("Ingen brugere matcher dine filtre.");
                     Console.ResetColor();
                 }
+                // Calculate which users should be displayed
                 else
                 {
-                    // Calculate which users should be displayed
+                    // Sets the startIndex to read the current page of users from.
+                    // This is used because our page contains 12 items so we need to start at 1 and then multiply by our page
+                    // this will cause it to ex if it is the second page we will know it should start at index 12
                     int startIndex = currentPage * usersPerPage;
 
+                    // Finds the end index for our page.
+                    // Gets the rounded down number that is the lowest index of our current page.
                     int endIndex = Math.Min(
                         startIndex + usersPerPage,
-                        filteredUsers.Count
+                        filteredUsers.Length
                     );
 
-                    // Display users on the current page
+                    // Loops from our startIndex to our endIndex in the collection to find the users for our current page.
                     for (int i = startIndex; i < endIndex; i++)
                     {
+                        // Gets the user in a tmp variable
                         UserModel user = filteredUsers[i];
 
+                        // Write the user data
                         Console.WriteLine(
                             $"{user.Firstname}, {user.Lastname}, " +
                             $"{user.Email}, {user.PhoneNumber}, " +
@@ -537,37 +615,78 @@ namespace InfoStander
                         );
                     }
 
+                    // Write the page number
                     Console.WriteLine();
                     Console.WriteLine($"Side {currentPage + 1} af {totalPages}");
                 }
 
+                // Writes examples for controls for the current window
                 Console.WriteLine();
                 Console.WriteLine("Brug venstre/højre piletast til at skifte side.");
                 Console.WriteLine("Tryk ESC for at gå tilbage til filtrene.");
 
+                // Awaits a key input and saves it to a ConsoleKey variable
                 ConsoleKey key = Console.ReadKey(true).Key;
 
+                // Switches between the different inputs
                 switch (key)
                 {
+                    // If the keypress is LeftArrow
                     case ConsoleKey.LeftArrow:
-
+                        // If we aren't at the first page navigate back
                         if (currentPage > 0)
                             currentPage--;
-
                         break;
 
+                    // If the keypress is RightArrow
                     case ConsoleKey.RightArrow:
-
+                        // If we aren't at the last page navigate forward
                         if (currentPage < totalPages - 1)
                             currentPage++;
-
                         break;
 
+                    // If the keypress is Escape
                     case ConsoleKey.Escape:
+                        // Stop the loop by setting bool to false
                         viewingResults = false;
                         break;
                 }
             }
+        }
+
+        // Validates if an input string only contains valid characters for a numeric sequence.
+        static bool ContainsOnlyDigits(string input)
+        {
+            // If the input is not set to anything return out of the function
+            if (string.IsNullOrEmpty(input))
+                return false;
+
+            // Loop our input string. We can do this since a string is an array of chars
+            for (int i = 0; i < input.Length; i++)
+            {
+                // If the input[i] char is not a decimal digit
+                if (!char.IsDigit(input[i]))
+                    return false;
+            }
+
+            // Returns true if the input is a valid number
+            return true;
+        }
+
+        // Check every registration field without LINQ
+        // Validates an input collection if every value in the array is filled
+        static bool AllFieldsFilled(string[] inputValues)
+        {
+            // Loops our array
+            for (int i = 0; i < inputValues.Length; i++)
+            {
+                // If our string is a null or just spaces
+                if (string.IsNullOrWhiteSpace(inputValues[i]))
+                    return false;
+            }
+
+            // Returns true if our inputs are all filled
+            return true;
         }
 
         // Handles user registration feature
@@ -592,6 +711,7 @@ namespace InfoStander
             // Validate phone number
             bool validPhoneNumber = false;
 
+            // Runs while the phone number is not valid
             while (!validPhoneNumber)
             {
                 Console.Clear();
@@ -600,12 +720,15 @@ namespace InfoStander
                 Console.WriteLine();
                 Console.WriteLine("Indtast telefon nummer:");
 
+                // Awaits input from the user and saves it to a string
                 string phoneNumberInput = Console.ReadLine();
 
-                // Check phone number format
+                // Check phone number format.
+                // If an input string (phoneNumberInput) is a null or just contains spaces or
+                // the input length isn't 8 characters or if the input does not contain only decimal digits
                 if (string.IsNullOrWhiteSpace(phoneNumberInput) ||
                     phoneNumberInput.Length != 8 ||
-                    !phoneNumberInput.All(char.IsDigit))
+                    !ContainsOnlyDigits(phoneNumberInput))
                 {
                     Console.WriteLine("Fejl: Telefon nummeret skal være 8 cifre langt og kun indeholde tal!");
                     Console.WriteLine("Tryk på en tast for at prøve igen...");
@@ -616,67 +739,85 @@ namespace InfoStander
                 // Check if phone number already exists
                 bool userFound = false;
 
-                for (int i = 0; i < users.Count; i++)
+                // Loops our users
+                for (int i = 0; i < users.Length; i++)
                 {
+                    // If any of them have a phoneNumber matching our input
                     if (users[i].PhoneNumber == phoneNumberInput)
                     {
+                        // Sets the userFound variable
                         userFound = true;
-                        break;
                     }
                 }
 
+                // If an user with the phoneNumberInput as phoneNumber already exists in the system
                 if (userFound)
                 {
+                    // Error
                     Console.WriteLine("Fejl: Brugeren findes allerede i systemet!");
                     Console.WriteLine("Tryk på en tast for at prøve igen...");
                     Console.ReadKey();
                 }
                 else
                 {
+                    // Set the createdUser phoneNumber to the input and sets valid variable to true
                     createdUser.PhoneNumber = phoneNumberInput;
                     validPhoneNumber = true;
                 }
             }
 
-            // Stores the input values
+            // Stores the input values initializing an array with a set length related to the required inputs length
             string[] inputValues = new string[inputsNeeded.Length];
 
+            // selectedIndex variable that controls which field is being selected
             int selectedIndex = 0;
+            // Controls whether we are in the registration process
             bool registrationInProgress = true;
 
+            // Runs the main registration logic
             while (registrationInProgress)
             {
                 Console.Clear();
 
+                // Prompts the user to register a new user 
                 Console.WriteLine("Registrer bruger");
                 Console.WriteLine();
                 Console.WriteLine("Brug piletasterne til at navigere.");
                 Console.WriteLine("Tryk ENTER for at redigere et felt.");
                 Console.WriteLine();
 
+                // Displays the previously validated phoneNumber
                 Console.WriteLine("   Telefon nummer: " + createdUser.PhoneNumber);
 
                 // Display registration fields
                 for (int i = 0; i < inputsNeeded.Length; i++)
                 {
+                    // If the selectedIndex var is equal to the currently drawn input text
                     if (i == selectedIndex)
                     {
+                        // Highlight and add an arrow pointer
                         Console.ForegroundColor = ConsoleColor.Yellow;
                         Console.Write(" > ");
                     }
+                    // Else if it is not highlighted
                     else
                     {
+                        // Write a space
                         Console.Write("   ");
                     }
 
                     Console.Write($"{inputsNeeded[i]}: ");
-
+                    
+                    // If input at the currently selected index is not null or empty
                     if (!string.IsNullOrEmpty(inputValues[i]))
                     {
+                        // Write the value
                         Console.Write(inputValues[i]);
                     }
+                    // If the selected input is not filled
                     else
                     {
+                        // Change foreground to gray and write accompanying text 
                         Console.ForegroundColor = ConsoleColor.DarkGray;
                         Console.Write("[Ikke udfyldt]");
                     }
@@ -688,42 +829,52 @@ namespace InfoStander
                 // Complete registration option
                 Console.WriteLine();
 
+                // If the selectedIndex var is equal to the currently drawn input text
                 if (selectedIndex == inputsNeeded.Length)
                 {
+                    // Highlight and add an arrow pointer
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.Write(" > ");
                 }
+                // Else if it is not highlighted
                 else
                 {
+                    // Write a space
                     Console.Write("   ");
                 }
 
                 Console.WriteLine("Afslut registrering");
                 Console.ResetColor();
 
-                // Keyboard navigation
+                // Awaits user input and saves it as a console key object
                 ConsoleKey key = Console.ReadKey(true).Key;
 
+                // Switches between different keypress cases
                 switch (key)
                 {
+                    // If UpArrow has been pressed
                     case ConsoleKey.UpArrow:
-
+                        // Navigate up
                         selectedIndex--;
 
+                        // If we have reached the start of the collection go to the last element
                         if (selectedIndex < 0)
                             selectedIndex = inputsNeeded.Length;
 
                         break;
 
+                    // If DownArrow has been pressed
                     case ConsoleKey.DownArrow:
-
+                        // Navigate down
                         selectedIndex++;
 
+                        // If we have reached the bottom of the collection go to the first element
                         if (selectedIndex > inputsNeeded.Length)
                             selectedIndex = 0;
 
                         break;
 
+                    // If Enter has been pressed
                     case ConsoleKey.Enter:
 
                         // Edit selected field
@@ -731,95 +882,109 @@ namespace InfoStander
                         {
                             bool validInput = false;
 
+                            // While validInput == false
                             while (!validInput)
                             {
                                 Console.Clear();
 
                                 Console.WriteLine($"Indtast {inputsNeeded[selectedIndex]}:");
 
+                                // Await textual input from the user
                                 string input = Console.ReadLine();
 
+                                // Switch between the different input cases
                                 switch (selectedIndex)
                                 {
-                                    // Age
+                                    // Age field validation
                                     case 2:
-
+                                        // Parse the input into an int and out an age variable to check if it is valid
                                         if (int.TryParse(input, out int age) && age > 0)
                                         {
+                                            // Set validInput bool to true
                                             validInput = true;
                                         }
                                         else
                                         {
+                                            // Error
                                             Console.WriteLine("Fejl: Alder skal være et gyldigt tal!");
                                         }
-
                                         break;
 
-                                    // Postal code
+                                    // Postal code field validation
                                     case 4:
-
+                                        // Parse the input into an int and out an postalCode variable to check if it is valid
                                         if (int.TryParse(input, out int postalCode) && postalCode > 0)
                                         {
+                                            // Set validInput bool to true
                                             validInput = true;
                                         }
                                         else
                                         {
+                                            // Error
                                             Console.WriteLine("Fejl: Postnummer skal være et gyldigt tal!");
                                         }
 
                                         break;
 
-                                    // Email
+                                    // Email field validation
                                     case 6:
-
+                                        // The pattern our regex check needs to match
                                         string emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
-
+                                        
+                                        // Simple email input validation, uses regex to check if our input has a matching pattern,
+                                        // this means if our input contains any text followed by a @ and then some more text if so it returns true
                                         if (Regex.IsMatch(input ?? "", emailPattern))
                                         {
                                             validInput = true;
                                         }
                                         else
                                         {
+                                            // Error
                                             Console.WriteLine("Fejl: Indtast en gyldig email adresse!");
                                         }
 
                                         break;
 
-                                    // Newsletter interval
+                                    // Newsletter interval field validation
                                     case 7:
-
+                                        // If our input is any of the valid values
                                         if (input == "12" || input == "4" || input == "1")
                                         {
                                             validInput = true;
                                         }
                                         else
                                         {
+                                            // Error
                                             Console.WriteLine("Fejl: Nyhedsbrev interval skal være 12, 4 eller 1!");
                                         }
 
                                         break;
 
-                                    // All other fields
+                                    // All other cases
                                     default:
-
+                                        // If the field is not empty
                                         if (!string.IsNullOrWhiteSpace(input))
                                         {
                                             validInput = true;
                                         }
                                         else
                                         {
+                                            // Error
                                             Console.WriteLine("Fejl: Feltet må ikke være tomt!");
                                         }
 
                                         break;
                                 }
 
+                                // If the input has been set as valid
                                 if (validInput)
                                 {
+                                    // Set the value of the inputValues on the selectedIndex to our current input value
                                     inputValues[selectedIndex] = input;
                                 }
                                 else
                                 {
+                                    // Else if the input was not valid try again
                                     Console.WriteLine();
                                     Console.WriteLine("Tryk på en tast for at prøve igen...");
                                     Console.ReadKey();
@@ -831,7 +996,7 @@ namespace InfoStander
                         else
                         {
                             // Check whether all fields have been completed
-                            if (inputValues.Any(value => string.IsNullOrWhiteSpace(value)))
+                            if (!AllFieldsFilled(inputValues))
                             {
                                 Console.Clear();
 
@@ -851,16 +1016,24 @@ namespace InfoStander
                                 createdUser.Email = inputValues[6];
                                 createdUser.NewsInterval = int.Parse(inputValues[7]);
 
-                                // Add user to the list
-                                users.Add(createdUser);
+                                // Expand the array and add the user
+                                // .Resize is a function that specifies the existing array and what the new size should be
+                                // We do this since an array can't be extended dynamically unlike a list
+                                Array.Resize(ref users, users.Length + 1);
+                                // Add the new user to the last index of the array length - 1 is because
+                                // length returns the actual count not the index the item should be at
+                                users[users.Length - 1] = createdUser;
 
+                                // Set bool to false
                                 registrationInProgress = false;
 
+                                // Writes to the console success message
                                 Console.Clear();
                                 Console.ForegroundColor = ConsoleColor.Green;
                                 Console.WriteLine("Brugeren er blevet registreret!");
                                 Console.ResetColor();
 
+                                // Prompts the user to press any key to continue
                                 Console.WriteLine();
                                 Console.WriteLine("Tryk på en tast for at fortsætte...");
                                 Console.ReadKey();
@@ -874,11 +1047,12 @@ namespace InfoStander
 
 
         // Generates a specified amount of dummy users
-        static List<UserModel> GenerateDummyUsers(int amount)
+        static UserModel[] GenerateDummyUsers(int amount)
         {
             // Create a random object
             Random random = new Random();
 
+            #region Dummy data
             // Collections of dummy data
             string[] firstnames =
             {
@@ -894,12 +1068,12 @@ namespace InfoStander
                 "Andersen", "Nielsen", "Larsen", "Christensen",
                 "Pedersen", "Madsen", "Jensen", "Olsen",
                 "Thomsen", "Poulsen", "Mortensen", "Knudsen",
-                "Jørgensen", "Christiansen", "Rasmussen"
+                "Jørgensen", "Christiansen", "Rasmussen", "Mørk"
             };
 
             string[] cities =
             {
-                "Copenhagen", "Aarhus", "Odense", "Billund",
+                "København", "Aarhus", "Odense", "Billund",
                 "Aalborg", "Roskilde", "Esbjerg", "Herning",
                 "Horsens", "Kolding"
             };
@@ -918,22 +1092,25 @@ namespace InfoStander
                 "Nørregade", "Østergade", "Stationsvej",
                 "Skolegade"
             };
+            #endregion
 
             int[] newsIntervals = { 12, 4, 1 };
-            List<UserModel> tmpUsers = new List<UserModel>();
 
-            // Generate the requested amount of users
+            // Collection of users to be returned
+            UserModel[] tmpUsers = new UserModel[amount];
+
+            // Generate the requested amount of users by looping until the amount has been reached
             for (int i = 0; i < amount; i++)
             {
-                // Select random names
+                // Select random names using the random object and setting the max random integer to the possible random values in the array
                 string firstname = firstnames[random.Next(firstnames.Length)];
                 string lastname = lastnames[random.Next(lastnames.Length)];
 
                 // Generate an email address
-                string email = $"{firstname}.{lastname}{users.Count + 1}@example.com".ToLowerInvariant();
+                string email = $"{firstname}.{lastname}{i + 1}@example.com".ToLower();
 
                 // Generate a unique phone number
-                string phoneNumber = (10000000 + users.Count).ToString();
+                string phoneNumber = (10000000 + i).ToString();
 
                 // Generate a random age between 18 and 80
                 int age = random.Next(18, 81);
@@ -964,8 +1141,8 @@ namespace InfoStander
                     newsInterval
                 );
 
-                // Add the new user to our list
-                tmpUsers.Add(newUser);
+                // Store the new user at the current array index
+                tmpUsers[i] = newUser;
             }
 
             return tmpUsers;
