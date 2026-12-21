@@ -769,6 +769,116 @@ namespace InfoStander
             // Stores the input values initializing an array with a set length related to the required inputs length
             string[] inputValues = new string[inputsNeeded.Length];
 
+            #region Initial input prompts
+            // Initially prompt the user to enter all required fields
+            for (int i = 0; i < inputsNeeded.Length; i++)
+            {
+                bool validInput = false;
+
+                // Keep asking until the input is valid
+                while (!validInput)
+                {
+                    Console.Clear();
+
+                    // Prompts the user with registering a user
+                    Console.WriteLine("Registrer bruger");
+                    Console.WriteLine();
+                    Console.WriteLine("Indtast " + inputsNeeded[i] + ":");
+
+                    // Awaits user textual input and saves it to a string
+                    string input = Console.ReadLine();
+
+                    // Validate the input depending on the selected field
+                    switch (i)
+                    {
+                        // Age validation
+                        case 2:
+                            // Tries to parse our input into an int and outs it to check if the age is a valid number above 0
+                            if (int.TryParse(input, out int age) && age > 0)
+                            {
+                                validInput = true;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Fejl: Alder skal være et gyldigt tal!");
+                            }
+                            break;
+
+                        // Postal code validation
+                        case 4:
+                            // Tries to parse our input into an int and outs it to check if the postalCode is a valid number above 0
+                            if (int.TryParse(input, out int postalCode) && postalCode > 0)
+                            {
+                                validInput = true;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Fejl: Postnummer skal være et gyldigt tal!");
+                            }
+                            break;
+
+                        // Email validation
+                        case 6:
+                            // The pattern our regex check needs to match
+                            string emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+
+                            // Simple email input validation, uses regex to check if our input has a matching pattern,
+                            // this means if our input contains any text followed by a @ then some text then a . followed by some text
+                            if (Regex.IsMatch(input ?? "", emailPattern))
+                            {
+                                validInput = true;
+                            }
+                            else
+                            {
+                                // Error
+                                Console.WriteLine("Fejl: Indtast en gyldig email adresse!");
+                            }
+                            break;
+
+                        // NewsInterval validation
+                        case 7:
+                            if (input == "12" || input == "4" || input == "1")
+                            {
+                                validInput = true;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Fejl: Nyhedsbrev interval skal være 12, 4 eller 1!");
+                            }
+                            break;
+
+                        // All other cases
+                        default:
+                            // If input is a non null value
+                            if (!string.IsNullOrWhiteSpace(input))
+                            {
+                                // Valid set to true
+                                validInput = true;
+                            }
+                            else
+                            {
+                                // Write text to console
+                                Console.WriteLine("Fejl: Feltet må ikke være tomt!");
+                            }
+                            break;
+                    }
+
+                    // Save the input if it passed validation
+                    if (validInput)
+                    {
+                        inputValues[i] = input;
+                    }
+                    else
+                    {
+                        // Prompt the user to press any key
+                        Console.WriteLine();
+                        Console.WriteLine("Tryk på en tast for at prøve igen...");
+                        Console.ReadKey();
+                    }
+                }
+            }
+            #endregion
+
             // selectedIndex variable that controls which field is being selected
             int selectedIndex = 0;
             // Controls whether we are in the registration process
@@ -932,7 +1042,7 @@ namespace InfoStander
                                         string emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
                                         
                                         // Simple email input validation, uses regex to check if our input has a matching pattern,
-                                        // this means if our input contains any text followed by a @ and then some more text if so it returns true
+                                        // this means if our input contains any text followed by a @ then some text then a . followed by some text
                                         if (Regex.IsMatch(input ?? "", emailPattern))
                                         {
                                             validInput = true;
