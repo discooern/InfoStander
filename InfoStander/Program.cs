@@ -133,9 +133,9 @@ namespace InfoStander
         // Stores how often each user wants to receive newsletters.
         //
         // The program uses the following codes:
-        // 1  = Every month
-        // 4  = Every quarter
-        // 12 = Every year
+        // 1  = Once a year
+        // 4  = 4 times a year (quarterly)
+        // 12 = 12 times a year (monthly)
         static int[] newsIntervals =
         {
             1, 4, 12, 1, 4,
@@ -494,9 +494,7 @@ namespace InfoStander
                 if (field == 8)
                 {
                     Console.Write(
-                        "(1 hver måned, " +
-                        "4 hvert kvartal, " +
-                        "12 hvert år) "
+                        "(1 gang i året, 4 gange i året, 12 gange i året) "
                     );
                 }
 
@@ -626,34 +624,74 @@ namespace InfoStander
         // The information is temporarily stored in an array.
         // The user can review and edit the information
         // before confirming the registration.
+        // ==================================================
+        // REGISTER A NEW USER
+        // ==================================================
+
+        // This method handles the registration of new users.
+        // The phone number is entered and validated first to
+        // prevent registering a user who already exists.
+        //
+        // The remaining information is temporarily stored in
+        // an array until the user confirms their registration.
         static void RegisterUser()
         {
             Console.Clear();
             Console.WriteLine("Registrer bruger\n");
 
-            // Creates a temporary array to store all user information.
+            // Creates a temporary array with enough positions
+            // to store every required registration field.
+            //
+            // Using a temporary array allows the user to edit
+            // or cancel without modifying our existing user arrays.
             string[] values = new string[fields.Length];
 
-            // Ask the user to fill in all fields one at a time.
+            // Ask for the phone number before any other information.
+            //
+            // Index 3 represents the phone number.
+            // ReadField(3) checks that the phone number contains
+            // exactly 8 digits and does not already exist within our phones array.
+            //
+            // The registration cannot continue until a valid
+            // and unique phone number has been entered.
+            values[3] = ReadField(3);
+
+            // Loop through all remaining registration fields.
             for (int i = 0; i < fields.Length; i++)
             {
+                // Skip the phone number because it has
+                // already been entered and validated.
+                //
+                // Continue skips the current iteration
+                // and moves to the next position in the loop.
+                if (i == 3)
+                {
+                    continue;
+                }
+
+                // Clear the console so the user only sees
+                // the field they are currently entering.
                 Console.Clear();
                 Console.WriteLine("Registrer bruger\n");
 
-                // Ask for the current field and store the answer.
+                // ReadField asks for and validates the input.
+                // The returned value is stored at the corresponding
+                // index in our temporary values array.
                 values[i] = ReadField(i);
-
-                // Clear the console after the input has been entered.
-                Console.Clear();
             }
 
-            // Display the confirmation screen.
+            // Keep displaying the confirmation screen until
+            // the user confirms or cancels their registration.
             while (true)
             {
                 Console.Clear();
                 Console.WriteLine("Kontroller oplysninger\n");
 
-                // Display all entered information.
+                // Loop through all registration fields and display
+                // their names together with the entered values.
+                //
+                // We use i + 1 because array indexes start at 0,
+                // but our menu options should start at 1.
                 for (int i = 0; i < fields.Length; i++)
                 {
                     Console.WriteLine(
@@ -661,34 +699,65 @@ namespace InfoStander
                     );
                 }
 
+                // Display the options for confirming
+                // or cancelling the registration.
                 Console.WriteLine(
                     "\n10. Afslut registrering\n" +
                     "0. Annuller"
                 );
 
+                // Stores the numerical menu choice entered
+                // by the user through the ReadChoice method.
                 int choice = ReadChoice();
 
-                // Cancel registration.
+                // If the user chooses 0, return exits this method
+                // and takes the user back to the main menu.
+                //
+                // No information is added to our user arrays.
                 if (choice == 0)
                 {
                     return;
                 }
 
-                // Edit an existing field.
+                // Choices between 1 and 9 allow the user
+                // to edit one of their registration fields.
                 if (choice >= 1 && choice <= 9)
                 {
                     Console.Clear();
                     Console.WriteLine("Rediger oplysninger\n");
 
+                    // Subtract 1 from the menu choice to convert
+                    // it into the corresponding array index.
+                    //
+                    // ReadField validates the new information
+                    // before replacing the previous value.
+                    //
+                    // This also prevents duplicate phone numbers
+                    // if the user decides to edit their phone number.
                     values[choice - 1] = ReadField(choice - 1);
                 }
 
-                // Confirm and save registration.
+                // Choice 10 confirms the registration
+                // and adds the new user to our existing arrays.
                 else if (choice == 10)
                 {
+                    // The length of the existing array determines
+                    // the index where the new user will be stored.
+                    //
+                    // For example, if we have 20 users,
+                    // the new user will be stored at index 20.
                     int index = firstnames.Length;
 
-                    // Increase all arrays to make room for the new user.
+                    // Arrays have a fixed size in C#.
+                    // Array.Resize increases their size so that
+                    // there is room for one additional user.
+                    //
+                    // The ref keyword allows Array.Resize to replace
+                    // the original array with the resized array.
+                    //
+                    // Every array must be resized equally because
+                    // information belonging to the same user
+                    // must always share the same index.
                     Array.Resize(ref firstnames, index + 1);
                     Array.Resize(ref lastnames, index + 1);
                     Array.Resize(ref emails, index + 1);
@@ -699,23 +768,44 @@ namespace InfoStander
                     Array.Resize(ref addresses, index + 1);
                     Array.Resize(ref newsIntervals, index + 1);
 
-                    // Save the entered information in the arrays.
+                    // Transfer the temporarily stored information
+                    // into our corresponding user arrays.
+                    //
+                    // All information is stored at the same index
+                    // so that it belongs to the same user.
                     firstnames[index] = values[0];
                     lastnames[index] = values[1];
                     emails[index] = values[2];
                     phones[index] = values[3];
+
+                    // int.Parse converts a string into an integer.
+                    // This is necessary because ages is an int array,
+                    // while our temporary values array stores strings.
                     ages[index] = int.Parse(values[4]);
+
                     cities[index] = values[5];
                     postalCodes[index] = values[6];
                     addresses[index] = values[7];
+
+                    // Newsletter frequency is also stored as an
+                    // integer and therefore requires conversion.
                     newsIntervals[index] = int.Parse(values[8]);
 
+                    // Inform the user that their registration
+                    // has been successfully completed.
                     Console.Clear();
                     Console.WriteLine("Brugeren er blevet registreret!");
 
+                    // Pause gives the user time to read the message.
                     Pause();
+
+                    // Exit the registration method and
+                    // return to the main menu.
                     return;
                 }
+
+                // Handle menu choices that do not correspond
+                // to any of our available options.
                 else
                 {
                     Console.WriteLine("Ugyldigt valg.");
